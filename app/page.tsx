@@ -27,6 +27,7 @@ const initialLeaves = [
 const icons: Record<View,string> = {Overview:"⌂",Employees:"♙",Attendance:"◷",Leave:"□",Payroll:"₹",Profile:"○"};
 
 export default function Home(){
+  const [signedIn,setSignedIn]=useState(false);
   const [role,setRole]=useState<Role>("Admin");
   const [view,setView]=useState<View>("Overview");
   const [clocked,setClocked]=useState(false);
@@ -37,12 +38,13 @@ export default function Home(){
   const nav:View[]=role==="Admin"?["Overview","Employees","Attendance","Leave","Payroll"]:["Overview","Attendance","Leave","Payroll","Profile"];
   const notify=(message:string)=>{setToast(message);setTimeout(()=>setToast(""),2400)};
   const switchRole=(next:Role)=>{setRole(next);setView("Overview")};
+  if(!signedIn) return <Landing onLogin={(next)=>{setRole(next);setView("Overview");setSignedIn(true)}}/>;
   return <main className="shell">
     <aside>
       <div className="brand"><b>H</b> Huma<span>.</span></div>
       <small className="nav-title">WORKSPACE</small>
       <nav>{nav.map(item=><button className={view===item?"active":""} onClick={()=>setView(item)} key={item}><i>{icons[item]}</i>{item}{item==="Leave"&&role==="Admin"&&<em>2</em>}</button>)}</nav>
-      <div className="side-foot"><div className="role-toggle"><button className={role==="Employee"?"on":""} onClick={()=>switchRole("Employee")}>Employee</button><button className={role==="Admin"?"on":""} onClick={()=>switchRole("Admin")}>Admin</button></div><div className="user"><Avatar text="AM"/><span><strong>Arjun Mehta</strong><small>{role==="Admin"?"HR Administrator":"Product Designer"}</small></span></div></div>
+      <div className="side-foot"><div className="role-toggle"><button className={role==="Employee"?"on":""} onClick={()=>switchRole("Employee")}>Employee</button><button className={role==="Admin"?"on":""} onClick={()=>switchRole("Admin")}>Admin</button></div><div className="user"><Avatar text="AM"/><span><strong>Arjun Mehta</strong><small>{role==="Admin"?"HR Administrator":"Product Designer"}</small></span><button className="logout" title="Log out" aria-label="Log out" onClick={()=>setSignedIn(false)}>↪</button></div></div>
     </aside>
     <section className="workspace"><header><div className="mobile-logo">Huma.</div><div><button>⌕</button><button>♧<i/></button></div></header><div className="content">
       {view==="Overview"&&<Overview role={role} setView={setView} clocked={clocked} setClocked={setClocked} leaves={leaves} setLeaves={setLeaves} notify={notify}/>} 
@@ -52,6 +54,22 @@ export default function Home(){
       {view==="Payroll"&&<Payroll role={role} notify={notify}/>} 
       {view==="Profile"&&<Profile notify={notify}/>} 
     </div></section>{toast&&<div className="toast">✓ &nbsp;{toast}</div>}
+  </main>
+}
+
+function Landing({onLogin}:{onLogin:(role:Role)=>void}){
+  const [open,setOpen]=useState(false);
+  const [signup,setSignup]=useState(false);
+  const [role,setRole]=useState<Role>("Employee");
+  const submit=(e:React.FormEvent)=>{e.preventDefault();onLogin(role)};
+  return <main className="landing">
+    <header className="site-nav"><a className="site-brand" href="#top"><b>H</b> Huma<span>.</span></a><nav><a href="#why">Why Huma</a><a href="#features">Features</a><a href="#about">About us</a></nav><div><button className="text-button" onClick={()=>{setSignup(false);setOpen(true)}}>Sign in</button><button className="button" onClick={()=>{setSignup(true);setOpen(true)}}>Get started</button></div></header>
+    <section className="hero" id="top"><div className="hero-copy"><span className="hero-tag">PEOPLE OPERATIONS, BEAUTIFULLY SIMPLE</span><h1>Where great teams<br/>do their best work.</h1><p>Huma brings your people, time, leave and payroll together in one calm, connected workspace—so HR can focus on what really matters.</p><div className="hero-actions"><button className="button large" onClick={()=>{setSignup(true);setOpen(true)}}>Start with Huma <b>→</b></button><button className="play" onClick={()=>document.getElementById("features")?.scrollIntoView({behavior:"smooth"})}><i>▶</i> Explore the platform</button></div><div className="trusted"><span>TRUSTED BY MODERN TEAMS</span><b>northstar</b><b>VERDE</b><b>form.</b><b>Arc & Co.</b></div></div><div className="hero-art"><div className="orbit one"/><div className="orbit two"/><div className="people-card"><div className="mini-head"><span>Team today</span><b>•••</b></div><strong>42 <small>/ 48 present</small></strong><div className="avatar-stack"><i>AM</i><i>MI</i><i>RK</i><i>PS</i><i>+38</i></div><div className="progress"><i/></div></div><div className="floating-card leave-float"><i>✓</i><span><b>Leave approved</b><small>Rohan · 20–21 Aug</small></span></div><div className="floating-card pay-float"><i>₹</i><span><b>Payroll ready</b><small>August · 48 employees</small></span></div></div></section>
+    <section className="promise" id="why"><span>A better way to work</span><h2>One home for every<br/>moment that matters.</h2><p>From a new hire’s first day to payday, Huma keeps every employee informed and every HR workflow moving.</p></section>
+    <section className="feature-grid" id="features"><article><i>◷</i><h3>Time that feels effortless</h3><p>Simple check-ins, clear attendance records and insights your team can trust.</p><b>Attendance →</b></article><article className="featured"><i>□</i><h3>Time off, minus the back-and-forth</h3><p>Apply, review and approve leave in a few thoughtful clicks.</p><b>Leave management →</b></article><article><i>₹</i><h3>Payday with peace of mind</h3><p>Clear salary details for employees and complete control for HR.</p><b>Payroll →</b></article></section>
+    <section className="about" id="about"><div><span>BUILT FOR PEOPLE, NOT PAPERWORK</span><h2>Human resources should feel more human.</h2></div><p>We believe the best HR technology quietly gets out of the way. Huma gives growing companies a warm, reliable system that helps people feel supported and leaders stay informed.</p></section>
+    <footer className="site-footer"><a className="site-brand" href="#top"><b>H</b> Huma<span>.</span></a><p>People thrive when work feels clear.</p><small>© 2026 Huma Technologies. All rights reserved.</small></footer>
+    {open&&<div className="login-overlay" onMouseDown={(e)=>e.target===e.currentTarget&&setOpen(false)}><section className="login-card"><button className="close" onClick={()=>setOpen(false)}>×</button><a className="site-brand login-brand"><b>H</b> Huma<span>.</span></a><div className="login-heading"><span>{signup?"START YOUR JOURNEY":"WELCOME BACK"}</span><h2>{signup?"Create your account":"Sign in to Huma"}</h2><p>{signup?"Join a workplace where people come first.":"Your people workspace is ready for you."}</p></div><div className="login-tabs"><button className={role==="Employee"?"on":""} onClick={()=>setRole("Employee")}>Employee</button><button className={role==="Admin"?"on":""} onClick={()=>setRole("Admin")}>Admin / HR</button></div><form onSubmit={submit}>{signup&&<label>Full name<input required placeholder="Your full name"/></label>}<label>Work email<input required type="email" placeholder="you@company.com" defaultValue={role==="Admin"?"admin@huma.co":"employee@huma.co"}/></label><label>Password<span><input required type="password" placeholder="At least 8 characters" defaultValue="password123"/><button type="button">○</button></span></label>{!signup&&<div className="login-options"><label><input type="checkbox"/> Remember me</label><button type="button">Forgot password?</button></div>}<button className="button login-submit" type="submit">{signup?"Create account":"Sign in securely"} <b>→</b></button></form><p className="switch-copy">{signup?"Already have an account?":"New to Huma?"} <button onClick={()=>setSignup(!signup)}>{signup?"Sign in":"Create an account"}</button></p><small className="demo-note">Demo access · Use the prefilled details to continue</small></section></div>}
   </main>
 }
 
